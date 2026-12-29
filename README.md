@@ -8,12 +8,12 @@ AI × JEJU 아이디어 챌린지 with LG CNS · Challenge 3 Global JEJU 제안�
 - 점검: 사진 또는 문장 쌍 입력 → 판정 결과
 - 점검 대장: 처리 상태 추적, 담당자 맞음/오탐 확인, 수정 요청서, CSV
 - 정확도 검증: 같은 AI로 '지침 근거 판정'과 '지침 없이 묻기'를 나란히 실행 (시연용 예시 18건)
-- 관광객 제보: QR로 여는 영어·중국어·일본어 제보 화면 (가입 없음)
+- 관광객 화면(여기 규칙): 규칙을 어기기 쉬운 자리의 QR로 여는 중국어·영어·일본어 화면. 안내문 사진이나 시범 규칙 5개(무단횡단·쓰레기·금연·입수·해산물 채취)를 고르면 뜻·이유·해야 할 일을 근거 규칙에 있을 때만 설명하고, 번역이 틀리거나 빠진 안내문은 점검 대장으로 넘김
 - 기준과 한계: 인용 규칙과 시연판의 한계
 
 ## 구조
 - 화면: 정적 HTML·CSS·JS (GitHub Pages). 점검 기록은 브라우저 localStorage에만 저장합니다.
-- 판정: Supabase Edge Function `sign-check` (`supabase/functions/sign-check`)
+- 판정: Supabase Edge Function `sign-check` (mode: image · pairs · explain) (`supabase/functions/sign-check`)
   - Anthropic Claude(claude-haiku-5-5)에 도구 호출 형식으로 판정 요청
   - 로마자·용어집·문자 체계(간체·번체·일본 한자)는 코드 규칙으로 먼저 확인
   - 목록에 없는 규칙 번호는 지우고, 근거 없는 오류 판정은 '사람 확인'으로 내림

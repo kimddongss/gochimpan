@@ -18,7 +18,7 @@
     <button data-v="check" class="on">점검</button>
     <button data-v="ledger">점검 대장 <em id="ledgerCount">0</em></button>
     <button data-v="verify">정확도 검증</button>
-    <button data-v="report">관광객 제보</button>
+    <button data-v="report">관광객 화면</button>
     <button data-v="about">기준과 한계</button>
   </nav>
 </header>
@@ -95,17 +95,18 @@
   <div class="card"><h3>사람 확인 기록</h3><p class="hint">점검 대장에서 담당자가 '맞음' 또는 '오탐'을 누른 결과입니다. 실제 운영에서는 이 기록으로 규칙과 지시문을 고칩니다.</p><div id="humanScore" class="vscore"></div></div>
 </section>
 
-<!-- 관광객 제보 -->
+<!-- 관광객 화면 -->
 <section id="v-report" class="view">
-  <div class="intro"><h1>관광객 제보 화면</h1><p>안내판 옆 QR로 여는 화면입니다. 가입·앱 설치 없이 사진 한 장만 받습니다. 접수되면 점검 대장에 <b>관광객 제보</b>로 들어가고, 제보자에게는 접수 안내만 보여 줍니다.</p></div>
+  <div class="intro"><h1>관광객 화면: 여기 규칙</h1><p>횡단보도·쓰레기 배출 장소·해안처럼 규칙을 어기기 쉬운 자리에 붙인 QR로 여는 화면입니다. 가입 없이 열리고, 안내문 사진을 찍으면 무슨 뜻인지와 이유를 모국어로 알려 줍니다. 답은 시범 규칙 5개에 근거가 있을 때만 하고, 번역이 틀렸거나 빠진 안내문은 점검 대장으로 넘어갑니다.</p></div>
   <div class="phone">
-    <div class="langs"><button data-l="en" class="on">English</button><button data-l="zh">中文</button><button data-l="ja">日本語</button></div>
+    <div class="langs"><button data-l="zh" class="on">中文</button><button data-l="en">English</button><button data-l="ja">日本語</button></div>
     <h2 id="rTitle"></h2>
     <p id="rBody"></p>
     <label class="drop small"><input type="file" id="rFile" accept="image/*" capture="environment"><span id="rPick"></span><img id="rPreview" alt=""></label>
-    <input id="rWhere">
     <button id="rSend" class="primary"></button>
-    <div id="rDone" class="done hide"></div>
+    <p class="hint" id="rOr"></p>
+    <div class="rules" id="rRules"></div>
+    <div id="rOut" class="rout hide"></div>
   </div>
 </section>
 

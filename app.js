@@ -150,7 +150,7 @@ function filtered() { const o = $("#fOwner").value, s = $("#fStatus").value, p =
 function renderLedger() {
   const rows = filtered();
   const by = (f) => ledger.filter(f).length;
-  $("#ledgerStats").innerHTML = [["전체", ledger.length], ["우선순위 A", by((r) => r.priority === "A")], ["수정 요청", by((r) => r.status === "수정 요청")], ["수정 완료", by((r) => r.status === "수정 완료")], ["관광객 제보", by((r) => r.source === "관광객 제보")]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
+  $("#ledgerStats").innerHTML = [["전체", ledger.length], ["우선순위 A", by((r) => r.priority === "A")], ["수정 요청", by((r) => r.status === "수정 요청")], ["수정 완료", by((r) => r.status === "수정 완료")], ["관광객 화면", by((r) => r.source === "관광객 화면")]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
   $("#ledgerEmpty").classList.toggle("hide", ledger.length > 0);
   $("#ledgerTable").innerHTML = rows.length ? `<tr><th>우선</th><th>장소</th><th>관리 기관</th><th>언어</th><th>원문</th><th>오역</th><th>오류 유형</th><th>근거</th><th>수정안</th><th>상태</th><th>사람 확인</th></tr>` +
     rows.map((r) => `<tr data-id="${r.id}"><td>${r.priority.length === 1 ? `<span class="tag p${r.priority}">${r.priority}</span>` : esc(r.priority)}</td><td>${esc(r.place)}<br><small class="hint">${esc(r.placeType)} · ${esc(r.source)} · ${r.date}</small></td><td><select data-k="owner">${OWNERS.map((o) => `<option${o === r.owner ? " selected" : ""}>${o}</option>`).join("")}</select></td><td>${LANG[r.lang] || r.lang}</td><td>${esc(r.ko)}</td><td>${esc(r.foreign)}</td><td>${esc(r.types) || "-"}</td><td>${esc(r.rules) || "사람 확인"}</td><td>${esc(r.fix)}</td><td><select data-k="status">${["발견", "확인", "수정 요청", "수정 완료", "오탐"].map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select></td><td>${r.human ? `<b>${esc(r.human)}</b> <button class="mini" data-h="">취소</button>` : `<button class="mini" data-h="맞음">맞음</button><button class="mini" data-h="오탐">오탐</button>`}</td></tr>`).join("") : "";
@@ -229,28 +229,44 @@ function renderHuman() {
   $("#humanScore").innerHTML = h.length ? `<div class="box me"><h4>담당자 확인 ${h.length}건</h4><div class="nums"><div><b>${right}</b><span>맞음</span></div><div><b>${h.length - right}</b><span>오탐</span></div><div><b>${pct(right / h.length)}</b><span>확인된 정밀도</span></div><div><b>${ledger.length - h.length}</b><span>아직 미확인</span></div></div></div>` : `<p class="hint">아직 확인 기록이 없습니다.</p>`;
 }
 
-// ---------- tourist report ----------
+// ---------- visitor screen ----------
 const RT = {
-  en: { t: "Is this sign hard to understand?", b: "Send one photo. No sign-up. The office in charge will check it.", p: "Take or choose a photo", w: "Where is it? (optional)", s: "Send", d: (n) => `Thank you. Report ${n} received. The office in charge will review it and decide how to fix it.` },
-  zh: { t: "这个指示牌看不懂吗？", b: "拍一张照片发送即可，无需注册。负责部门会进行核查。", p: "拍照或选择照片", w: "在哪里？（可不填）", s: "发送", d: (n) => `谢谢！已收到第 ${n} 号反馈。负责部门将核查并决定如何修改。` },
-  ja: { t: "この案内表示、わかりにくいですか？", b: "写真を1枚送るだけ。登録は不要です。担当部署が確認します。", p: "写真を撮る・選ぶ", w: "場所（任意）", s: "送信", d: (n) => `ありがとうございます。受付番号 ${n}。担当部署が確認し、修正方法を検討します。` },
+  zh: { t: "这个告示是什么意思？", b: "拍下告示，用中文告诉你意思和原因。无需注册。", p: "拍照或选择照片", s: "看看是什么意思", or: "或者直接选一个济州常见规定：", ok: "看懂了", bad: "翻译看不懂 / 有错", m: "意思", d: "可以这样做", w: "为什么", c: "如果违反", src: "依据", none: "这个告示与试点规定无关，只说明了意思。", thx: "谢谢，已转给负责部门检查。", busy: "正在查看…", fail: "暂时无法查看，请稍后再试。" },
+  en: { t: "What does this sign mean?", b: "Take a photo of a sign. We explain what it means and why, in English. No sign-up.", p: "Take or choose a photo", s: "Explain this sign", or: "Or pick a common Jeju rule:", ok: "Got it", bad: "Translation is confusing / wrong", m: "Meaning", d: "What to do", w: "Why", c: "If you break it", src: "Based on", none: "This sign is not about a pilot rule, so only its meaning is shown.", thx: "Thank you. Sent to the office in charge for checking.", busy: "Checking…", fail: "Could not check right now. Please try again." },
+  ja: { t: "この案内、どういう意味？", b: "案内表示を撮ると、意味と理由を日本語で説明します。登録不要。", p: "写真を撮る・選ぶ", s: "意味を見る", or: "済州でよくあるルールから選ぶこともできます：", ok: "わかりました", bad: "翻訳がわかりにくい・間違い", m: "意味", d: "こうしてください", w: "理由", c: "守らないと", src: "根拠", none: "試行ルールに関係しない案内なので、意味だけ表示します。", thx: "ありがとうございます。担当部署に確認を依頼しました。", busy: "確認中…", fail: "今は確認できません。少し後でもう一度お試しください。" },
 };
-let rl = "en", rShot = null;
-function rLang(l) { rl = l; const t = RT[l]; $$(".langs button").forEach((b) => b.classList.toggle("on", b.dataset.l === l)); $("#rTitle").textContent = t.t; $("#rBody").textContent = t.b; $("#rPick").textContent = t.p; $("#rWhere").placeholder = t.w; $("#rSend").textContent = t.s; }
+const RULE_KO = [["J-WALK", "무단횡단 금지"], ["J-LITTER", "쓰레기 무단투기 금지"], ["J-SMOKE", "금연구역"], ["J-SWIM", "입수 금지"], ["J-SEAFOOD", "마을어장 해산물 채취 금지"]];
+const RULE_LABEL = { zh: ["禁止乱穿马路", "禁止乱扔垃圾", "禁烟区", "禁止下水", "禁止采捞海产品"], en: ["No jaywalking", "No littering", "No smoking area", "No swimming", "No taking seafood"], ja: ["横断禁止", "ポイ捨て禁止", "禁煙区域", "遊泳禁止", "海産物採取禁止"] };
+let rl = "zh", rShot = null, rLast = null;
+function rLang(l) {
+  rl = l; const t = RT[l];
+  $$(".langs button").forEach((b) => b.classList.toggle("on", b.dataset.l === l));
+  $("#rTitle").textContent = t.t; $("#rBody").textContent = t.b; $("#rPick").textContent = t.p; $("#rSend").textContent = t.s; $("#rOr").textContent = t.or;
+  $("#rRules").innerHTML = RULE_KO.map(([id, ko], i) => `<button data-ko="${esc(ko)}">${esc(RULE_LABEL[l][i])}</button>`).join("");
+  $$("#rRules button").forEach((b) => (b.onclick = () => explain({ text: b.dataset.ko })));
+  $("#rOut").classList.add("hide");
+}
 $$(".langs button").forEach((b) => (b.onclick = () => rLang(b.dataset.l)));
-rLang("en");
+rLang("zh");
 $("#rFile").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; rShot = await shrink(f).catch(() => null); if (rShot) { $("#rPreview").src = rShot.url; $("#rPreview").parentElement.classList.add("has"); } };
-$("#rSend").onclick = async () => {
-  if (!rShot) { $("#rPick").parentElement.style.borderColor = "var(--err)"; return; }
-  $("#rSend").disabled = true;
-  const n = "R" + Date.now().toString().slice(-6);
+$("#rSend").onclick = () => { if (!rShot) { $("#rPick").parentElement.style.borderColor = "var(--err)"; return; } explain({ image: rShot.data }); };
+async function explain(input) {
+  const t = RT[rl], box = $("#rOut");
+  box.classList.remove("hide"); box.innerHTML = `<p>${t.busy}</p>`;
   try {
-    const j = await call({ mode: "image", image: rShot.data, media: "image/jpeg", place: "관광객 제보" });
-    const items = (j.items || []).filter((x) => x.verdict !== "ok");
-    addToLedger(items.length ? items : [{ ko: "(관광객 제보 사진)", foreign: "", lang: rl, verdict: "unsure", findings: [], fix: "", priority: "확인" }], "관광객 제보", { place: ($("#rWhere").value.trim() || "위치 미기재") + " · 제보 " + n, placeType: "관광객 제보", owner: "모름" });
-  } catch { addToLedger([{ ko: "(관광객 제보 사진, AI 판정 실패)", foreign: "", lang: rl, verdict: "unsure", findings: [], fix: "", priority: "확인" }], "관광객 제보", { place: ($("#rWhere").value.trim() || "위치 미기재") + " · 제보 " + n, placeType: "관광객 제보", owner: "모름" }); }
-  $("#rDone").textContent = RT[rl].d(n); $("#rDone").classList.remove("hide"); $("#rSend").disabled = false;
-};
+    const j = await call({ mode: "explain", lang: rl, place: "관광객 화면", ...input });
+    if (j.error) throw new Error(j.error);
+    rLast = j;
+    const row = (k, v) => (v ? `<div class="row"><b>${k}</b>${esc(v)}</div>` : "");
+    box.innerHTML = `<h4>${esc(j.sign_foreign || j.sign_ko || "")}</h4>${row(t.m, j.meaning)}${row(t.d, j.do)}${row(t.w, j.why)}${row(t.c, j.consequence)}${j.rule_id ? `<div class="src">${t.src}: ${esc(j.source)}</div>` : `<div class="src">${t.none}</div>`}<div class="acts"><button id="rOk">${t.ok}</button><button id="rBad">${t.bad}</button></div>`;
+    if (j.translation_issue && input.image) toLedger(j, "AI 자동 발견");
+    $("#rOk").onclick = () => { $("#rOk").disabled = true; };
+    $("#rBad").onclick = () => { toLedger(j, "관광객 '이해 안 됨'"); box.querySelector(".acts").innerHTML = `<p class="hint">${t.thx}</p>`; };
+  } catch { box.innerHTML = `<p>${t.fail}</p>`; }
+}
+function toLedger(j, why) {
+  addToLedger([{ ko: j.sign_ko || "(사진)", foreign: j.sign_foreign || "", lang: rl, verdict: "unsure", findings: [{ type: j.sign_foreign ? "오역" : "누락", detail: (j.translation_issue || why), rule_id: null }], fix: "", priority: j.rule_id ? "A" : "확인" }], "관광객 화면", { place: `관광객 화면 · ${why}`, placeType: "관광객 화면", owner: "모름" });
+}
 
 // ---------- rules page ----------
 $("#ruleTable").innerHTML = `<tr><th>번호</th><th>언어</th><th>규칙</th><th>출처</th></tr>` + (window.RULES || []).map((r) => `<tr><td>${r.id}</td><td>${r.lang.map((l) => LANG[l]).join(", ")}</td><td>${esc(r.text)}</td><td>${esc(r.src)}</td></tr>`).join("");

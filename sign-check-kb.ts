@@ -26,3 +26,13 @@ export const GLOSS: { ko: string; en: string[]; zh: string[]; ja: string[]; badE
 ];
 export const SIMPLIFIED_ONLY = /[济归汉门们东车马长鸟岛桥饭馆钟铁银钱关问图书场]/;
 export const TRADITIONAL_ONLY = /[濟歸漢門們東車馬長鳥島橋飯館鐘鐵銀錢關問圖書場]/;
+
+// Jeju rules a visitor may not know. Pilot scope: five rules. Amounts are left out until checked with each office.
+export type JejuRule = { id: string; ko: string; text: string; why: string; instead: string; src: string };
+export const JEJU_RULES: JejuRule[] = [
+  { id: "J-WALK", ko: "무단횡단 금지", text: "횡단보도나 신호를 지키지 않고 길을 건너면 도로교통법상 범칙금 대상이다.", why: "제주 도심 도로는 렌터카와 버스가 많고, 2025년 1~5월 외국인 무단횡단 적발이 크게 늘었다.", instead: "가까운 횡단보도에서 초록 신호에 건넌다.", src: "도로교통법, 제주경찰청 다국어 계도장(한·영·중)" },
+  { id: "J-LITTER", ko: "쓰레기 무단투기 금지", text: "정해진 곳이 아닌 길·해안·정류장에 쓰레기를 버리면 과태료 대상이다.", why: "제주는 길거리 쓰레기통이 적고, 주민은 정해진 배출 장소와 요일에 맞춰 분리해 버린다.", instead: "쓰레기는 가지고 다니다가 숙소나 편의점에 분리해 버린다.", src: "폐기물관리법, 제주자치경찰단 외국인 기초질서 캠페인" },
+  { id: "J-SMOKE", ko: "금연구역 흡연 금지", text: "버스정류장 등 금연구역 표시가 있는 곳에서 담배를 피우면 과태료 대상이다.", why: "정류장은 어린이·노인 등 많은 사람이 기다리는 공공장소다.", instead: "흡연 가능 표시가 있는 곳을 이용한다.", src: "국민건강증진법, 제주경찰청 다국어 계도장" },
+  { id: "J-SWIM", ko: "입수 금지·통제", text: "해수욕장 운영 시간·구역 밖이나 입수 금지 표시가 있는 곳에서는 물에 들어가지 않는다. 안전요원의 지시를 따른다.", why: "제주 바다는 이안류·급한 수심 변화가 있고, 통제 구역은 구조가 어렵다.", instead: "운영 시간에 지정된 구역에서 수영한다.", src: "해수욕장의 이용 및 관리에 관한 법률, 각 해수욕장 안내" },
+  { id: "J-SEAFOOD", ko: "해산물 채취 제한", text: "마을 어장은 어촌계가 관리하는 구역이고, 금어기에는 소라 등을 잡으면 처벌받는다.", why: "해녀와 어촌계의 생계가 걸린 자원이며, 2026년 여름 금어기 소라 채취 적발이 이어졌다.", instead: "해산물은 시장이나 식당에서 산다.", src: "수산자원관리법, 제주해양경찰서 적발 보도(2026-07)" },
+];
