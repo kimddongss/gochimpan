@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고침판 · 제주 외국어 안내문 AI 점검</title>
+<meta name="description" content="사진 한 장으로 제주 외국어 안내문의 오류를 지침 근거와 함께 찾고, 고칠 곳까지 이어 주는 시연판">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="3" y="5" width="26" height="17" rx="3" fill="#1f2a30"/><rect x="14.5" y="22" width="3" height="7" fill="#1f2a30"/><path d="M9 14.5l4 4 9-9" stroke="#ff8a1f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>고침판</b><span>제주 외국어 안내문 AI 점검</span></div>
+  </div>
+  <nav id="tabs">
+    <button data-v="check" class="on">점검</button>
+    <button data-v="ledger">점검 대장 <em id="ledgerCount">0</em></button>
+    <button data-v="verify">정확도 검증</button>
+    <button data-v="report">관광객 제보</button>
+    <button data-v="about">기준과 한계</button>
+  </nav>
+</header>
+
+<main>
+<!-- 점검 -->
+<section id="v-check" class="view on">
+  <div class="intro">
+    <h1>안내문 사진 한 장, 또는 문장을 넣으면<br>지침에 어긋난 곳과 수정안을 근거와 함께 돌려줍니다.</h1>
+    <p>영어·중국어(간체)·일본어를 봅니다. 근거 조항이 없는 지적은 <b>사람 확인</b>으로 넘깁니다. 시연판이라 로그인이 없고, 점검 기록은 이 브라우저에만 저장됩니다.</p>
+  </div>
+  <div class="card form">
+    <div class="row3">
+      <label>장소 이름<input id="placeName" placeholder="예: 동문시장 2번 입구"></label>
+      <label>장소 유형<select id="placeType">
+        <option>관광지 안내판</option><option>공항·터미널·항만</option><option>버스정류장·도로</option><option>해변·오름·올레</option><option>시장·식당·상점</option><option>관광 웹페이지</option></select></label>
+      <label>관리 기관<select id="owner">
+        <option>모름</option><option>제주특별자치도</option><option>제주시</option><option>서귀포시</option><option>제주관광공사</option><option>민간 사업자</option></select></label>
+    </div>
+    <div class="modes">
+      <button class="mode on" data-m="image">사진으로 점검</button>
+      <button class="mode" data-m="pairs">문장으로 점검</button>
+    </div>
+    <div id="m-image" class="mbox">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*" capture="environment">
+        <span id="dropText">안내문 사진을 고르거나 찍어 주세요<br><small>사진은 서버에 저장하지 않습니다</small></span>
+        <img id="preview" alt="">
+      </label>
+    </div>
+    <div id="m-pairs" class="mbox hide">
+      <div id="pairRows"></div>
+      <div class="pairtools">
+        <button id="addPair" class="ghost">+ 문장 추가</button>
+        <button id="samplePair" class="ghost">예시 넣기</button>
+        <span class="hint">한 번에 20줄까지. 웹페이지는 한국어 원문과 외국어 문장을 짝지어 붙여 넣습니다.</span>
+      </div>
+    </div>
+    <button id="run" class="primary">점검하기</button>
+    <div id="status" class="status"></div>
+  </div>
+  <div id="result"></div>
+</section>
+
+<!-- 점검 대장 -->
+<section id="v-ledger" class="view">
+  <div class="intro"><h1>점검 대장</h1><p>제주도·제주관광공사 점검 매뉴얼과 같은 칸(원문 · 오역 · 오류 유형 · 수정안)에 근거·우선순위·처리 상태를 더했습니다. 사람이 확인한 결과는 정확도 기록에 쌓입니다.</p></div>
+  <div class="stats" id="ledgerStats"></div>
+  <div class="card">
+    <div class="ledgertools">
+      <select id="fOwner"><option value="">관리 기관 전체</option></select>
+      <select id="fStatus"><option value="">처리 상태 전체</option><option>발견</option><option>확인</option><option>수정 요청</option><option>수정 완료</option><option>오탐</option></select>
+      <select id="fPri"><option value="">우선순위 전체</option><option>A</option><option>B</option><option>C</option><option>확인</option></select>
+      <span class="grow"></span>
+      <button id="letter" class="ghost">수정 요청서 만들기</button>
+      <button id="csv" class="ghost">CSV 내려받기</button>
+      <button id="clear" class="ghost danger">대장 비우기</button>
+    </div>
+    <div class="tablewrap"><table id="ledgerTable"></table></div>
+    <p id="ledgerEmpty" class="empty">아직 기록이 없습니다. 점검 화면에서 결과를 대장에 담거나, 정확도 검증 결과를 불러올 수 있습니다.</p>
+  </div>
+  <div id="letterBox" class="card hide"><h3>수정 요청서 초안</h3><textarea id="letterText" rows="14"></textarea><p class="hint">AI가 아닌 서식으로 만든 초안입니다. 보내기 전에 담당자가 고쳐 씁니다.</p></div>
+</section>
+
+<!-- 정확도 검증 -->
+<section id="v-verify" class="view">
+  <div class="intro"><h1>정확도 검증</h1><p>같은 AI 모델에 같은 문장을 넣고, <b>지침 근거 판정(고침판)</b>과 <b>지침 없이 묻기(일반 AI 검수)</b>를 나란히 돌립니다. 결과는 누를 때마다 실제로 계산합니다.</p></div>
+  <div class="card warn">아래 18건은 제안자가 만든 <b>시연용 예시</b>입니다. 실제 제주 안내판에서 옮긴 문장이 아니며, 규칙을 만든 사람이 같은 예시라 실제보다 쉬운 시험입니다. 현장 조사 뒤 영·중·일 원어민이 정답을 단 실제 안내문으로 바꿉니다.</div>
+  <div class="card">
+    <div class="ledgertools"><button id="runVerify" class="primary">두 방식 실행</button><button id="toLedger" class="ghost" disabled>결과를 점검 대장에 담기</button><span id="vStatus" class="status inline"></span></div>
+    <div id="vScore" class="vscore"></div>
+    <div class="tablewrap"><table id="vTable"></table></div>
+  </div>
+  <div class="card"><h3>사람 확인 기록</h3><p class="hint">점검 대장에서 담당자가 '맞음' 또는 '오탐'을 누른 결과입니다. 실제 운영에서는 이 기록으로 규칙과 지시문을 고칩니다.</p><div id="humanScore" class="vscore"></div></div>
+</section>
+
+<!-- 관광객 제보 -->
+<section id="v-report" class="view">
+  <div class="intro"><h1>관광객 제보 화면</h1><p>안내판 옆 QR로 여는 화면입니다. 가입·앱 설치 없이 사진 한 장만 받습니다. 접수되면 점검 대장에 <b>관광객 제보</b>로 들어가고, 제보자에게는 접수 안내만 보여 줍니다.</p></div>
+  <div class="phone">
+    <div class="langs"><button data-l="en" class="on">English</button><button data-l="zh">中文</button><button data-l="ja">日本語</button></div>
+    <h2 id="rTitle"></h2>
+    <p id="rBody"></p>
+    <label class="drop small"><input type="file" id="rFile" accept="image/*" capture="environment"><span id="rPick"></span><img id="rPreview" alt=""></label>
+    <input id="rWhere">
+    <button id="rSend" class="primary"></button>
+    <div id="rDone" class="done hide"></div>
+  </div>
+</section>
+
+<!-- 기준과 한계 -->
+<section id="v-about" class="view">
+  <div class="intro"><h1>기준과 한계</h1><p>고침판이 인용하는 규칙과, 시연판에서 하지 않는 일을 밝혀 둡니다.</p></div>
+  <div class="card"><h3>판정 순서</h3>
+    <ol class="flow">
+      <li><b>읽기</b> 사진 속 한국어와 외국어 줄을 AI가 읽고 짝짓습니다.</li>
+      <li><b>규칙 대조</b> 로마자·용어집·문자 체계(간체·번체·일본 한자)는 코드가 먼저 확인합니다. AI가 놓쳐도 여기서 잡힙니다.</li>
+      <li><b>근거 판정</b> AI가 뜻·누락·어색한 표현을 보고, 지적마다 아래 규칙 번호를 붙입니다. 번호가 없거나 목록에 없는 번호면 '사람 확인'으로 내립니다.</li>
+      <li><b>우선순위</b> 금지·주의·교통·결제 문장과 공항·정류장·해변 같은 장소는 A로 올립니다.</li>
+      <li><b>사람 확정</b> 담당자가 맞음·오탐을 누르고, 수정 요청과 완료를 대장에서 추적합니다.</li>
+    </ol>
+  </div>
+  <div class="card"><h3>인용 규칙</h3><div class="tablewrap"><table id="ruleTable"></table></div></div>
+  <div class="card"><h3>시연판에서 하지 않는 일</h3>
+    <ul class="plain">
+      <li>태국어·베트남어 등 지침이 없는 언어는 판정하지 않습니다(결과가 '사람 확인'으로 나옵니다).</li>
+      <li>용어집은 시연용 6개 지명뿐입니다. 운영 시 한국관광공사 용례집과 도 점검 매뉴얼로 바꿉니다.</li>
+      <li>점검 기록은 이 브라우저에만 있고 서버에 저장하지 않습니다. 사진도 판정 뒤 버립니다.</li>
+      <li>AI 판정은 틀릴 수 있습니다. 공공 안내문을 바꾸기 전에는 반드시 사람이 확인합니다.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>고침판 시연판 · AI × JEJU 아이디어 챌린지 제안용 · AI 판정: Anthropic Claude</footer>
+<script src="testset.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
